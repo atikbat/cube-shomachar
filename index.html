@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e0e0f">
+<title>Cube সমাচার</title>
+<meta property="og:title" content="Cube সমাচার">
+<meta property="og:description" content="Speedcubing timer, leaderboards and competitions">
+
+<!-- =========================================================
+     THE ONLY PART YOU EDIT: paste your Firebase config here.
+     Leave it as it is and the timer still works.
+========================================================= -->
+<script>
+ window.FIREBASE_CONFIG = {
+   apiKey: "AIzaSyDmU_lmbaH9yjGP9Vjb5Kk3PgzTazbPUHU",
+   authDomain: "cube-shamachar.firebaseapp.com",
+   projectId: "cube-shamachar",
+   storageBucket: "cube-shamachar.firebasestorage.app",
+   messagingSenderId: "769279266674",
+   appId: "1:769279266674:web:3577584c82370808da57eb",
+   measurementId: "G-W1QXX7D6H8"
+ };
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e0e0f;--panel:#161617;--line:#262628;--text:#ececea;--dim:#8b8b88;--accent:#ff6b35;--ok:#3ecf72;--bad:#f0524f;
+  --sans:"Hind Siliguri",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace;--spring:cubic-bezier(.3,1.35,.5,1)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font:400 15px/1.5 var(--sans);display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+input,select{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;font-size:16px;color-scheme:dark}
+input:focus,select:focus{outline:none;border-color:var(--accent)}
+a{color:var(--accent)}
+header{display:flex;align-items:center;gap:16px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.brand{font-weight:600;font-size:18px;white-space:nowrap}
+.brand i{display:inline-block;width:10px;height:10px;background:var(--accent);border-radius:3px;margin-right:9px}
+.lang{margin-left:auto;color:var(--dim);border:1px solid var(--line);border-radius:99px;padding:4px 12px}
+.pills{position:relative;display:flex;gap:2px;background:var(--panel);border-radius:99px;padding:3px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.pills button{position:relative;z-index:1;padding:6px 13px;border-radius:99px;color:var(--dim);white-space:nowrap;transition:color .2s;flex:1 0 auto}
+.pills button.on{color:var(--text)}
+.pills .glide{position:absolute;top:3px;bottom:3px;left:0;border-radius:99px;background:#2b2b2e;transition:transform .35s var(--spring),width .35s var(--spring)}
+nav.pills{background:none}
+main{flex:1;min-height:0;position:relative}
+.page{position:absolute;inset:0;overflow-y:auto}
+.wrap{max-width:680px;margin:0 auto;padding:24px 16px 48px;display:flex;flex-direction:column;gap:16px}
+h2{font-size:20px;font-weight:600}
+.dim{color:var(--dim)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:9px 16px;font-weight:500;transition:transform .15s,border-color .2s}
+.btn:active{transform:scale(.97)}
+.btn:hover{border-color:#3b3b3f}
+.btn.main{background:var(--accent);border-color:var(--accent);color:#120804}
+.btn.sm{padding:5px 11px;font-size:13px}
+.btn.on{border-color:var(--accent);color:var(--accent)}
+.row{display:flex;align-items:center;gap:10px}
+.grow{flex:1;min-width:0;overflow-wrap:anywhere}
+
+/* timer */
+#p-timer{display:grid;grid-template-columns:300px 1fr;overflow:hidden}
+#side{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:var(--bg)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px}
+.stat{background:var(--panel);border-radius:12px;padding:8px 10px}
+.stat small{display:block;color:var(--dim);font-size:12px}
+.stat b{font:500 17px var(--mono)}
+#solves{flex:1;overflow-y:auto;padding:0 8px 16px}
+.solve{display:flex;align-items:center;gap:10px;padding:5px 8px;border-radius:10px;font-family:var(--mono)}
+.solve:hover{background:var(--panel)}
+.solve span:first-child{color:var(--dim);width:30px;font-size:12px}
+.solve button{margin-left:auto;padding:4px 10px;color:var(--dim)}
+#stagecol{display:flex;flex-direction:column;min-width:0;min-height:0}
+#top{padding:14px 16px 0;display:flex;flex-direction:column;align-items:center;gap:12px}
+#scr{font:400 19px/1.6 var(--mono);text-align:center;max-width:820px;min-height:31px;text-wrap:balance}
+#stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;min-height:120px}
+#time{font:500 clamp(68px,13vw,168px)/1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+#stage.hold #time{color:var(--bad)}
+#stage.ready #time{color:var(--ok)}
+#stage.insp #time{color:var(--accent)}
+#hint{color:var(--dim);font-size:14px}
+#tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:0 12px 18px}
+body.solving header,body.solving #side,body.solving #top,body.solving #tools{visibility:hidden}
+#sheetbtn{display:none}
+
+/* toggle squash */
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}
+.sw input{display:none}
+.sw u{width:44px;height:26px;border-radius:99px;background:#303034;position:relative;flex:none;transition:background .25s}
+.sw u::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:99px;background:var(--text);transition:left .35s var(--spring),width .2s}
+.sw:active u::after{width:26px}
+.sw input:checked+u{background:var(--accent)}
+.sw input:checked+u::after{left:21px}
+.sw:active input:checked+u::after{left:15px}
+
+/* hold to confirm */
+.holdbtn{position:relative;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:5px 11px;font-size:13px;color:var(--bad);touch-action:none;user-select:none;-webkit-user-select:none}
+.holdbtn::before{content:"";position:absolute;inset:0;background:var(--bad);opacity:.22;transform:scaleX(0);transform-origin:left;transition:transform .2s}
+.holdbtn.going::before{transform:scaleX(1);transition:transform .9s linear}
+
+/* origin-aware menu */
+#menu{position:fixed;z-index:60;background:#1d1d1f;border:1px solid var(--line);border-radius:14px;padding:6px;display:flex;flex-direction:column;gap:2px;width:210px;box-shadow:0 10px 30px #0009;animation:pop .22s var(--spring)}
+#menu button:not(.holdbtn){text-align:left;padding:8px 10px;border-radius:9px}
+#menu button:not(.holdbtn):hover{background:var(--panel)}
+#menu small{color:var(--dim);padding:6px 10px;font:12px/1.5 var(--mono);overflow-wrap:anywhere}
+@keyframes pop{from{opacity:0;transform:scale(.7)}}
+
+/* search expand */
+.search{display:flex;align-items:center;border:1px solid var(--line);border-radius:99px;background:var(--panel);width:42px;height:42px;overflow:hidden;transition:width .35s var(--spring);margin-left:auto}
+.search.open{width:100%}
+.search button{width:40px;height:40px;flex:none;display:grid;place-items:center;color:var(--dim)}
+.search input{border:0;padding:0 12px 0 0;background:none;min-width:0}
+
+/* skeleton handoff */
+.sk{height:52px;border-radius:13px;background:linear-gradient(90deg,var(--panel) 30%,#202022 50%,var(--panel) 70%);background-size:300% 100%;animation:sk 1.2s infinite}
+@keyframes sk{from{background-position:100% 0}to{background-position:0 0}}
+.in{animation:in .35s ease both}
+@keyframes in{from{opacity:0;transform:translateY(5px)}}
+.rank{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:10px 14px}
+.rank .n{color:var(--dim);font-family:var(--mono);width:26px;flex:none}
+.rank:first-child .n{color:var(--accent)}
+.rank .t{font:500 16px var(--mono);text-align:right}
+.badge{font-size:11px;border:1px solid var(--line);border-radius:99px;padding:1px 7px;color:var(--dim)}
+
+/* button to progress */
+.prog{position:relative;overflow:hidden}
+.prog.busy{pointer-events:none;color:transparent}
+.prog.busy::after{content:"";position:absolute;left:14px;right:14px;top:50%;height:4px;margin-top:-2px;border-radius:9px;background:linear-gradient(90deg,currentColor,currentColor) no-repeat #0003;background-color:#0003;background-image:linear-gradient(90deg,#120804,#120804);background-size:0% 100%;animation:fill 2.2s cubic-bezier(.1,.7,.2,1) forwards}
+@keyframes fill{to{background-size:92% 100%}}
+
+/* liquid heart */
+.heart{width:36px;height:36px;display:grid;place-items:center;flex:none}
+.heart svg{width:23px;height:23px;overflow:visible}
+.heart .fillr{transition:transform .6s var(--spring);transform:translateY(26px)}
+.heart.on .fillr{transform:translateY(0)}
+
+#toast{position:fixed;left:50%;bottom:84px;transform:translate(-50%,10px);background:var(--text);color:var(--bg);border-radius:12px;padding:9px 16px;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:calc(100% - 32px);font-size:14px}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#inapp{background:#2a1a10;color:#ffb596;padding:8px 16px;font-size:13px}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:18px;width:min(360px,calc(100% - 32px));margin:auto}
+dialog::backdrop{background:#000a}
+dialog form{display:flex;flex-direction:column;gap:12px}
+.embed{aspect-ratio:16/9;width:100%;border:0;border-radius:12px}
+ol.steps{padding-left:20px;display:flex;flex-direction:column;gap:6px}
+code{font-family:var(--mono);font-size:13px}
+
+@media (max-width:900px){
+  #p-timer{grid-template-columns:1fr}
+  #side{position:fixed;left:0;right:0;bottom:0;height:70dvh;z-index:40;border-right:0;border-top:1px solid var(--line);border-radius:20px 20px 0 0;transform:translateY(105%);visibility:hidden;transition:transform .35s ease,visibility .35s}
+  #side.open{transform:none;visibility:visible}
+  #sheetbtn{display:inline-block}
+  #scr{font-size:16px}
+}
+@media (min-width:901px){#closesheet{display:none}}
+@media (max-width:700px){
+  nav.pills{position:fixed;left:0;right:0;bottom:0;z-index:30;border-radius:0;background:var(--bg);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+  nav.pills button{flex:1 1 0;padding:8px 2px;font-size:13px}
+  nav.pills .glide{top:6px;bottom:calc(6px + env(safe-area-inset-bottom))}
+  main{margin-bottom:calc(54px + env(safe-area-inset-bottom))}
+  body.solving nav{visibility:hidden}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .holdbtn.going::before{transition:transform .9s linear!important}}
+</style>
+</head>
+<body>
+<div id="inapp" hidden></div>
+<header>
+  <div class="brand"><i></i>Cube সমাচার</div>
+  <nav class="pills" id="nav"></nav>
+  <button class="lang" id="lang"></button>
+</header>
+<main>
+  <section class="page" id="p-timer">
+    <aside id="side">
+      <div class="stats" id="stats"></div>
+      <div id="solves"></div>
+      <button class="btn" id="closesheet" style="margin:10px"></button>
+    </aside>
+    <div id="stagecol">
+      <div id="top">
+        <div class="pills" id="events"></div>
+        <div id="compbar" class="row" hidden></div>
+        <div id="scr"></div>
+      </div>
+      <div id="stage">
+        <div id="time">0.00</div>
+        <div id="hint"></div>
+      </div>
+      <div id="tools"></div>
+    </div>
+  </section>
+  <section class="page" id="p-board" hidden><div class="wrap" id="board"></div></section>
+  <section class="page" id="p-comps" hidden><div class="wrap" id="comps"></div></section>
+  <section class="page" id="p-me" hidden><div class="wrap" id="me"></div></section>
+</main>
+<dialog id="dlg"><form method="dialog" id="dlgform"></form></dialog>
+<div id="toast"></div>
+
+<script type="text/plain" id="rules">rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function signed() { return request.auth != null; }
+    // Replace PASTE_YOUR_USER_ID with the ID shown on your Profile page
+    function owner() { return signed() && request.auth.uid == 'PASTE_YOUR_USER_ID'; }
+    function admin() {
+      return owner() || (signed() && exists(/databases/$(db)/documents/admins/$(request.auth.uid)));
+    }
+    function me(uid) {
+      return signed() && request.auth.uid == uid
+        && !exists(/databases/$(db)/documents/banned/$(uid));
+    }
+    function goodName(n) { return n is string && n.size() > 0 && n.size() <= 40; }
+    function goodYt(y) { return y is string && (y == '' || y.matches('^[A-Za-z0-9_-]{11}$')); }
+
+    match /meta/owner { allow get: if owner(); }
+
+    match /admins/{uid} {
+      allow get: if signed() && (request.auth.uid == uid || owner());
+      allow list, write: if owner();
+    }
+    match /banned/{uid} {
+      allow read, write: if admin();
+    }
+    match /users/{uid} {
+      allow get: if true;
+      allow list: if admin();
+      allow create, update: if me(uid)
+        && request.resource.data.keys().hasOnly(['name', 'college'])
+        && goodName(request.resource.data.name)
+        && request.resource.data.college is string
+        && request.resource.data.college.size() <= 80;
+    }
+
+    match /boards/{event}/{period}/{uid} {
+      allow read: if true;
+      allow delete: if admin();
+      allow create, update: if me(uid)
+        && request.resource.data.keys().hasOnly(['name', 'single', 'ao5', 'yt'])
+        && goodName(request.resource.data.name)
+        && goodYt(request.resource.data.get('yt', ''))
+        && request.resource.data.get('single', 1) is int
+        && request.resource.data.get('single', 1) > 0
+        && request.resource.data.get('ao5', 1) is int
+        && request.resource.data.get('ao5', 1) > 0;
+    }
+
+    match /comps/{c} {
+      allow read: if true;
+      allow write: if admin();
+
+      function comp() { return get(/databases/$(db)/documents/comps/$(c)).data; }
+      function isOpen() {
+        return request.time.toMillis() >= comp().start && request.time.toMillis() <= comp().end;
+      }
+      function mine() {
+        return get(/databases/$(db)/documents/comps/$(c)/attempts/$(request.auth.uid)).data;
+      }
+      function joined() {
+        return signed() && exists(/databases/$(db)/documents/comps/$(c)/attempts/$(request.auth.uid));
+      }
+
+      match /secret/{d} {
+        allow read, write: if admin();
+      }
+      match /scrambles/{i} {
+        allow write: if admin();
+        allow get: if admin()
+          || (joined() && isOpen() && mine().times.size() >= int(i));
+      }
+      match /attempts/{uid} {
+        allow get: if (signed() && request.auth.uid == uid);
+        allow read: if admin()
+          || request.time.toMillis() > comp().end
+          || (joined() && mine().times.size() == 5);
+        allow delete: if admin();
+        allow create: if me(uid) && isOpen()
+          && request.resource.data.keys().hasOnly(['name', 'times', 'status', 'manual', 'code', 'yt'])
+          && goodName(request.resource.data.name)
+          && request.resource.data.times == []
+          && request.resource.data.status == 'pending'
+          && request.resource.data.manual == false
+          && request.resource.data.yt == ''
+          && (!comp().private || request.resource.data.code ==
+              get(/databases/$(db)/documents/comps/$(c)/secret/code).data.code);
+        allow update: if
+          (admin()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+            && request.resource.data.status in ['pending', 'approved', 'rejected'])
+          || (me(uid)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['yt'])
+            && goodYt(request.resource.data.yt))
+          || (me(uid) && isOpen()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['times', 'manual'])
+            && resource.data.times.size() < 5
+            && request.resource.data.times.size() == resource.data.times.size() + 1
+            && request.resource.data.times == resource.data.times.concat(
+                 [request.resource.data.times[resource.data.times.size()]])
+            && request.resource.data.times[resource.data.times.size()] is int
+            && (request.resource.data.times[resource.data.times.size()] > 0
+                || request.resource.data.times[resource.data.times.size()] == -1)
+            && request.resource.data.manual is bool
+            && (request.resource.data.manual || !resource.data.manual));
+      }
+    }
+  }
+}
+</script>
+
+<script type="module">
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k, d){ try { const v = localStorage.getItem('cs:'+k); return v === null ? d : JSON.parse(v) } catch { return d } },
+  set(k, v){ try { localStorage.setItem('cs:'+k, JSON.stringify(v)) } catch {} },
+  del(k){ try { localStorage.removeItem('cs:'+k) } catch {} }
+};
+
+/* ---------- language ---------- */
+const T = {
+ timer:['Timer','টাইমার'], board:['Leaderboard','লিডারবোর্ড'], comps:['Comps','প্রতিযোগিতা'], me:['Profile','প্রোফাইল'],
+ hint:['Hold Space or touch, release to start','Space বা স্ক্রিন চেপে ধরো, ছাড়লেই শুরু'],
+ hintInsp:['Press Space or tap for inspection','Inspection শুরু করতে Space চাপো বা ট্যাপ করো'],
+ newScr:['New scramble','নতুন scramble'], manual:['Enter time','সময় লেখো'], solves:['Solves','Solve গুলো'], close:['Close','বন্ধ করো'],
+ best:['Best','সেরা'], count:['Solves','মোট'], mean:['Mean','গড়'], none:['No solves yet','এখনো কোনো solve নেই'],
+ del:['Hold to delete','মুছতে চেপে ধরো'], yt:['YouTube link','YouTube লিংক'], save:['Save','সেভ'], cancel:['Cancel','বাতিল'],
+ badTime:['Write it like 12.34 or 1:02.45','এভাবে লেখো: 12.34 বা 1:02.45'], badYt:['That is not a YouTube link','এটা YouTube লিংক না'],
+ single:['Single','Single'], all:['All time','সর্বকাল'], month:['This month','এই মাস'], empty:['Nothing here yet','এখানে এখনো কিছু নেই'],
+ login:['Continue with Google','Google দিয়ে লগইন'], logout:['Log out','লগআউট'], needLogin:['Log in first','আগে লগইন করো'],
+ name:['Name or nickname','নাম বা ডাকনাম'], college:['College or city (optional)','কলেজ বা শহর (ঐচ্ছিক)'], saved:['Saved','সেভ হয়েছে'],
+ insp:['15s inspection','১৫ সেকেন্ড inspection'], hide:['Hide time while solving','Solve এর সময় টাইম লুকাও'], settings:['Settings','সেটিংস'],
+ open:['Open','চলছে'], soon:['Upcoming','আসছে'], ended:['Ended','শেষ'], join:['Start solving','Solve শুরু করো'], resume:['Continue','চালিয়ে যাও'],
+ code:['Competition code','প্রতিযোগিতার কোড'], wrong:['That did not work. Check the code, the time window, or your connection.','হয়নি। কোড, সময় বা ইন্টারনেট চেক করো।'],
+ hidden:['Finish your 5 solves to see everyone’s times.','সবার সময় দেখতে আগে তোমার ৫টা solve শেষ করো।'],
+ copy:['Copy link','লিংক কপি'], copied:['Copied','কপি হয়েছে'], back:['Back','ফিরে যাও'], submit:['Submit solve','Solve জমা দাও'],
+ solveN:['Solve','Solve'], pending:['Pending','অপেক্ষায়'], approved:['Approved','অনুমোদিত'], rejected:['Rejected','বাতিল'],
+ approve:['Approve','অনুমোদন'], reject:['Hold to reject','বাতিল করতে চেপে ধরো'], revoke:['Set pending','আবার pending'],
+ create:['Create competition','প্রতিযোগিতা বানাও'], compName:['Competition name','প্রতিযোগিতার নাম'], starts:['Starts','শুরু'], ends:['Ends','শেষ'],
+ privateCode:['Code, only if it is private','Private হলে কোড দাও'], fillAll:['Add a name, and make the end later than the start','নাম দাও, আর শেষের সময় শুরুর পরে দাও'],
+ users:['Members','সদস্য'], ban:['Hold to ban','ban করতে চেপে ধরো'], unban:['Unban','unban'], mkAdmin:['Make admin','Admin বানাও'], rmAdmin:['Remove admin','Admin সরাও'],
+ manualTag:['Manual','Manual'], netErr:['Could not reach the server','সার্ভারে পৌঁছানো যায়নি'], search:['Search cubers','কিউবার খোঁজো'],
+ inapp:['Google login does not work inside Messenger or Facebook. Tap ⋯ and choose “Open in Chrome”.','Messenger বা Facebook এর ভেতরে Google লগইন হয় না। ⋯ চেপে “Open in Chrome” দাও।']
+};
+let lang = store.get('lang', 'en');
+const t = k => T[k][lang === 'bn' ? 1 : 0];
+
+/* ---------- events + scrambles ---------- */
+const EVENTS = {'333':'3x3','222':'2x2','444':'4x4','pyram':'Pyraminx','skewb':'Skewb'};
+const rnd = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n };
+function moves(groups, len, sufs){
+  const out = []; let axis = -1, used = [];
+  while (out.length < len){
+    const g = rnd(groups.length), [ax, m] = groups[g];
+    if (ax === axis && used.includes(g)) continue;
+    if (ax !== axis){ axis = ax; used = [] }
+    used.push(g); out.push(m + sufs[rnd(sufs.length)]);
+  }
+  return out.join(' ');
+}
+function scramble(e){
+  const q = ['', "'", '2'], p = ['', "'"];
+  if (e === '222') return moves([[0,'R'],[1,'U'],[2,'F']], 11, q);
+  if (e === '444') return moves([[0,'R'],[0,'L'],[0,'Rw'],[1,'U'],[1,'D'],[1,'Uw'],[2,'F'],[2,'B'],[2,'Fw']], 44, q);
+  if (e === 'skewb') return moves([[0,'R'],[1,'U'],[2,'L'],[3,'B']], 11, p);
+  if (e === 'pyram'){
+    const tips = ['l','r','b','u'].filter(() => rnd(3)).map(x => x + p[rnd(2)]);
+    return [moves([[0,'U'],[1,'L'],[2,'R'],[3,'B']], 10, p), ...tips].join(' ');
+  }
+  return moves([[0,'R'],[0,'L'],[1,'U'],[1,'D'],[2,'F'],[2,'B']], 21, q);
+}
+
+/* ---------- time maths ---------- */
+const fmt = ms => {
+  if (ms == null) return '-';
+  if (ms < 0) return 'DNF';
+  const c = Math.floor(ms / 10), m = Math.floor(c / 6000), s = ((c % 6000) / 100).toFixed(2);
+  return m ? m + ':' + s.padStart(5, '0') : s;
+};
+const total = s => s.p < 0 ? -1 : s.t + (s.p ? 2000 : 0);
+function average(vals){
+  const n = vals.length, trim = Math.ceil(n * .05);
+  if (vals.filter(v => v < 0).length > trim) return -1;
+  const kept = vals.map(v => v < 0 ? Infinity : Math.floor(v / 10)).sort((a, b) => a - b).slice(trim, n - trim);
+  return Math.round(kept.reduce((a, b) => a + b, 0) / kept.length) * 10;
+}
+const aoN = (list, n) => list.length < n ? null : average(list.slice(-n).map(total));
+function parseTime(str){
+  const m = String(str).trim().match(/^(?:(\d{1,2}):([0-5]?\d)|(\d{1,3}))(?:\.(\d{1,2}))?$/);
+  if (!m) return null;
+  const ms = ((m[1] ? +m[1] * 60 + +m[2] : +m[3]) * 100 + +(m[4] || '0').padEnd(2, '0')) * 10;
+  return ms > 0 ? ms : null;
+}
+function ytId(url){
+  if (!url.trim()) return '';
+  const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/);
+  return m ? m[1] : null;
+}
+
+/* ---------- ui helpers ---------- */
+let toastT;
+function toast(msg){ const e = $('#toast'); e.textContent = msg; e.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('show'), 2600) }
+function glide(box){
+  let g = box.querySelector('.glide');
+  if (!g){ g = document.createElement('span'); g.className = 'glide'; box.prepend(g) }
+  const on = box.querySelector('button.on');
+  g.style.opacity = on ? 1 : 0;
+  if (on){ g.style.width = on.offsetWidth + 'px'; g.style.transform = `translateX(${on.offsetLeft}px)` }
+}
+function pills(box, items, value, pick){
+  const key = JSON.stringify(items);
+  if (box.dataset.key !== key){
+    box.dataset.key = key;
+    box.querySelectorAll('button').forEach(b => b.remove());
+    for (const [v, label] of items){
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v; b.textContent = label; box.append(b);
+    }
+  }
+  box.onclick = e => { const b = e.target.closest('button'); if (b){ b.blur(); pick(b.dataset.v) } };
+  box.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === value));
+  requestAnimationFrame(() => glide(box));
+}
+addEventListener('resize', () => document.querySelectorAll('.pills').forEach(glide));
+document.fonts?.ready.then(() => document.querySelectorAll('.pills').forEach(glide));
+function holdBtn(label, fn){
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'holdbtn'; b.textContent = label;
+  let h;
+  const start = () => { clearTimeout(h); b.classList.add('going'); h = setTimeout(() => { stop(); fn() }, 900) };
+  const stop = () => { clearTimeout(h); b.classList.remove('going') };
+  b.addEventListener('pointerdown', start);
+  ['pointerup','pointerleave','pointercancel','blur'].forEach(ev => b.addEventListener(ev, stop));
+  b.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) start() });
+  b.addEventListener('keyup', stop);
+  b.addEventListener('contextmenu', e => e.preventDefault());
+  return b;
+}
+function ask(label, value, placeholder, done){
+  const f = $('#dlgform');
+  f.innerHTML = `<b>${esc(label)}</b><input placeholder="${esc(placeholder)}" value="${esc(value)}">
+    <div class="row"><button class="btn main" value="ok">${t('save')}</button><button class="btn" type="button">${t('cancel')}</button></div>`;
+  f.querySelector('button[type=button]').onclick = () => $('#dlg').close();
+  f.onsubmit = e => { if (done(f.querySelector('input').value) === false) e.preventDefault() };
+  $('#dlg').showModal(); f.querySelector('input').focus();
+}
+function watch(id){
+  const f = $('#dlgform'); f.onsubmit = null;
+  f.innerHTML = `<iframe class="embed" src="https://www.youtube-nocookie.com/embed/${esc(id)}" allow="fullscreen; encrypted-media" allowfullscreen></iframe><button class="btn">${t('close')}</button>`;
+  $('#dlg').showModal();
+}
+$('#dlg').addEventListener('close', () => { $('#dlgform').innerHTML = '' });
+
+/* ---------- firebase (optional) ---------- */
+const cfg = window.FIREBASE_CONFIG;
+const configured = !!(cfg && cfg.apiKey && cfg.projectId);
+let fb = null, user = null, profile = null, isOwner = false, isAdmin = false, fbError = '';
+async function initFirebase(){
+  if (!configured) return;
+  try {
+    const base = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-';
+    const [app, auth, fs] = await Promise.all(['app','auth','firestore'].map(x => import(base + x + '.js')));
+    const a = app.initializeApp(cfg);
+    fb = {...fs, ...auth, auth: auth.getAuth(a), db: fs.getFirestore(a)};
+    fb.onAuthStateChanged(fb.auth, async u => {
+      user = u; profile = null; isOwner = isAdmin = false;
+      if (u){
+        profile = {name: (u.displayName || 'Cuber').slice(0, 40), college: ''};
+        try {
+          const s = await fb.getDoc(ref('users', u.uid));
+          if (s.exists()) profile = s.data();
+          else await fb.setDoc(ref('users', u.uid), profile);
+        } catch {}
+        try { await fb.getDoc(ref('meta', 'owner')); isOwner = isAdmin = true } catch {}
+        if (!isAdmin) try { isAdmin = (await fb.getDoc(ref('admins', u.uid))).exists() } catch {}
+      }
+      if (page !== 'timer') route();
+    });
+  } catch (e){ console.error(e); fbError = t('netErr') }
+}
+const ref = (...p) => fb.doc(fb.db, ...p);
+const col = (...p) => fb.collection(fb.db, ...p);
+async function login(){
+  try { await fb.signInWithPopup(fb.auth, new fb.GoogleAuthProvider()) }
+  catch (e){ console.error(e); toast(e.code || t('netErr')) }
+}
+
+/* ---------- practice timer ---------- */
+let ev = store.get('event', '333');
+if (!EVENTS[ev]) ev = '333';
+let prefs = {insp: false, hide: false, ...store.get('prefs', {})};
+const solves = () => store.get('solves:' + ev, []);
+const setSolves = l => store.set('solves:' + ev, l);
+let scr = scramble(ev);
+let comp = null;          // set while doing competition solves
+let phase = 'idle', t0 = 0, raf = 0, holdT = 0, inspT = 0, inspStart = 0, inspPen = 0, shown = 0, swallow = false;
+
+function paintTimer(){
+  const stage = $('#stage');
+  stage.className = {holding:'hold', ready:'ready', inspect:'insp'}[phase] || '';
+  document.body.classList.toggle('solving', phase === 'running');
+  if (phase === 'idle' || phase === 'review') $('#time').textContent = shown < 0 ? 'DNF' : fmt(shown);
+  $('#hint').textContent = phase === 'idle' ? t(prefs.insp ? 'hintInsp' : 'hint') : '';
+  $('#scr').textContent = comp ? comp.scramble : scr;
+  $('#events').hidden = !!comp;
+  $('#side').style.display = comp ? 'none' : '';
+  $('#p-timer').style.gridTemplateColumns = comp ? '1fr' : '';
+  const bar = $('#compbar'); bar.hidden = !comp;
+  if (comp) bar.innerHTML = `<b>${esc(comp.name)}</b><span class="dim">${t('solveN')} ${comp.i + 1}/5</span>`;
+  const tools = $('#tools'); tools.innerHTML = '';
+  const add = (label, fn, cls = '') => { const b = document.createElement('button'); b.className = 'btn ' + cls; b.textContent = label; b.onclick = () => { b.blur(); fn(b) }; tools.append(b) };
+  if (comp){
+    if (phase === 'review'){
+      add('OK', () => setReviewPen(0), comp.pen === 0 ? 'on' : '');
+      add('+2', () => setReviewPen(2), comp.pen === 2 ? 'on' : '');
+      add('DNF', () => setReviewPen(-1), comp.pen < 0 ? 'on' : '');
+      add(t('submit'), submitCompSolve, 'main prog');
+    } else if (phase === 'idle'){
+      add(t('manual'), manualEntry);
+      add(t('back'), () => { const id = comp.id; comp = null; shown = 0; paintTimer(); location.hash = 'comp/' + id });
+    }
+  } else if (phase === 'idle'){
+    add(t('newScr'), () => { scr = scramble(ev); paintTimer() });
+    add(t('manual'), manualEntry);
+    add(t('solves'), () => $('#side').classList.add('open'));
+    tools.lastChild.id = 'sheetbtn';
+  }
+  pills($('#events'), Object.entries(EVENTS), ev, v => {
+    if (phase !== 'idle') return;
+    ev = v; store.set('event', v); scr = scramble(v); shown = 0; paintTimer(); paintStats();
+  });
+}
+function paintStats(){
+  const l = solves(), ok = l.map(total).filter(v => v > 0);
+  const cells = [['best', ok.length ? Math.min(...ok) : null], ['mean', ok.length ? Math.round(ok.reduce((a, b) => a + b) / ok.length) : null],
+    ['Ao5', aoN(l, 5)], ['Ao12', aoN(l, 12)], ['Ao100', aoN(l, 100)], ['count', null]];
+  $('#stats').innerHTML = cells.map(([k, v]) => `<div class="stat"><small>${T[k] ? t(k) : k}</small><b>${k === 'count' ? l.length : fmt(v)}</b></div>`).join('');
+  const box = $('#solves');
+  box.innerHTML = l.length ? '' : `<p class="dim" style="padding:8px">${t('none')}</p>`;
+  for (let i = l.length - 1; i >= 0; i--){
+    const s = l[i], d = document.createElement('div'); d.className = 'solve';
+    d.innerHTML = `<span>${i + 1}</span><b>${fmt(total(s))}${s.p === 2 ? '+' : ''}</b>${s.m ? `<span class="badge">${t('manualTag')}</span>` : ''}${s.yt ? '▸' : ''}<button type="button" aria-label="Solve options">⋯</button>`;
+    d.querySelector('button').onclick = e => solveMenu(e, s.id);
+    box.append(d);
+  }
+  $('#closesheet').textContent = t('close');
+}
+$('#closesheet').onclick = () => $('#side').classList.remove('open');
+
+function closeMenu(){ $('#menu')?.remove() }
+function solveMenu(e, id){
+  closeMenu(); e.stopPropagation();
+  const s = solves().find(x => x.id === id), m = document.createElement('div'); m.id = 'menu';
+  const info = document.createElement('small'); info.textContent = s.s; m.append(info);
+  const item = (label, fn) => { const b = document.createElement('button'); b.textContent = label; b.onclick = () => { closeMenu(); fn() }; m.append(b) };
+  const edit = patch => { setSolves(solves().map(x => x.id === id ? {...x, ...patch} : x)); paintStats(); queuePush(ev, id) };
+  item('OK', () => edit({p: 0})); item('+2', () => edit({p: 2})); item('DNF', () => edit({p: -1}));
+  item(t('yt'), () => ask(t('yt'), s.yt ? 'https://youtu.be/' + s.yt : '', 'https://youtu.be/...', v => {
+    const y = ytId(v); if (y === null){ toast(t('badYt')); return false }
+    edit({yt: y});
+  }));
+  if (s.yt) item('▸ YouTube', () => watch(s.yt));
+  m.append(holdBtn(t('del'), () => { closeMenu(); setSolves(solves().filter(x => x.id !== id)); paintStats() }));
+  document.body.append(m);
+  const r = e.currentTarget.getBoundingClientRect();
+  const x = Math.min(Math.max(8, r.right - m.offsetWidth), innerWidth - m.offsetWidth - 8);
+  const up = r.bottom + m.offsetHeight + 8 > innerHeight;
+  const y = Math.max(8, up ? r.top - m.offsetHeight - 4 : r.bottom + 4);
+  m.style.left = x + 'px'; m.style.top = y + 'px';
+  m.style.transformOrigin = `${r.left + r.width / 2 - x}px ${up ? '100%' : '0'}`;
+}
+addEventListener('pointerdown', e => { if (!e.target.closest('#menu')) closeMenu() });
+
+/* push best single + current Ao5 to the public board, a few seconds after the last change */
+let pushT = {}, dirty = {};
+function queuePush(e, id){
+  if (!fb || !user) return;
+  (dirty[e] ||= new Set()).add(id);          // only solves added or edited since the last push count
+  clearTimeout(pushT[e]);
+  pushT[e] = setTimeout(async () => {
+    const ids = dirty[e]; dirty[e] = new Set();
+    const l = store.get('solves:' + e, []);
+    let single = Infinity, a5 = Infinity, ytOf = '';
+    l.forEach((s, i) => {
+      if (!ids.has(s.id)) return;
+      const v = total(s);
+      if (v > 0 && v < single){ single = v; ytOf = s.yt || '' }
+      if (i >= 4){ const a = average(l.slice(i - 4, i + 1).map(total)); if (a > 0 && a < a5) a5 = a }
+    });
+    if (single === Infinity && a5 === Infinity) return;
+    const d = new Date(), month = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    for (const per of ['all', month]){
+      try {
+        const r = ref('boards', e, per, user.uid), snap = await fb.getDoc(r), old = snap.exists() ? snap.data() : {};
+        const next = {...old, name: profile.name};
+        if (single < Infinity && (!old.single || single < old.single)){ next.single = single; next.yt = ytOf }
+        else if (single < Infinity && single === old.single && ytOf) next.yt = ytOf;
+        if (a5 < Infinity && (!old.ao5 || a5 < old.ao5)) next.ao5 = a5;
+        if ((next.single || next.ao5) && JSON.stringify(next) !== JSON.stringify(old)) await fb.setDoc(r, next);
+      } catch (err){ console.error(err) }
+    }
+  }, 6000);
+}
+
+function record(t_, pen, manual){
+  if (comp){
+    comp.raw = t_; comp.pen = pen; comp.manual = manual; phase = 'review';
+    shown = pen < 0 ? -1 : t_ + (pen ? 2000 : 0);
+    store.set(comp.key, {raw: t_, pen, manual});
+  } else {
+    const s = {id: Date.now() + '-' + rnd(1e6), t: t_, p: pen, s: scr, yt: '', m: manual};
+    setSolves([...solves(), s]); shown = total(s); scr = scramble(ev); phase = 'idle';
+    paintStats(); queuePush(ev, s.id);
+  }
+  paintTimer();
+}
+function manualEntry(){
+  ask(t('manual'), '', '12.34', v => {
+    const ms = parseTime(v); if (!ms){ toast(t('badTime')); return false }
+    record(ms, 0, true);
+  });
+}
+function startInspection(){
+  phase = 'inspect'; inspStart = Date.now(); paintTimer();
+  const tick = () => {
+    const e = (Date.now() - inspStart) / 1000;
+    $('#time').textContent = e < 15 ? Math.ceil(15 - e) : e < 17 ? '+2' : 'DNF';
+  };
+  tick(); inspT = setInterval(tick, 100);
+}
+function press(){
+  if (phase === 'running'){
+    const ms = Math.max(10, Date.now() - t0);
+    cancelAnimationFrame(raf); swallow = true; phase = 'idle';
+    record(Math.floor(ms / 10) * 10, inspPen, false); return;
+  }
+  if (phase === 'idle' && prefs.insp){ swallow = true; startInspection(); return }
+  if (phase === 'idle' || phase === 'inspect'){
+    const from = phase; phase = 'holding'; paintTimer();
+    holdT = setTimeout(() => { phase = 'ready'; paintTimer(); $('#time').textContent = '0.00' }, 300);
+    press.from = from;
+  }
+}
+function release(){
+  if (swallow){ swallow = false; return }
+  if (phase === 'holding'){ clearTimeout(holdT); phase = press.from; paintTimer(); return }
+  if (phase === 'ready'){
+    clearInterval(inspT);
+    const e = inspStart ? (Date.now() - inspStart) / 1000 : 0;
+    inspPen = e > 17 ? -1 : e > 15 ? 2 : 0; inspStart = 0;
+    t0 = Date.now();
+    if (comp) store.set(comp.key, {t0, pen: inspPen});
+    run();
+  }
+}
+function run(){
+  phase = 'running'; paintTimer();
+  const loop = () => {
+    $('#time').textContent = prefs.hide ? '···' : fmt(Date.now() - t0);
+    raf = requestAnimationFrame(loop);
+  };
+  loop();
+}
+const timerActive = () => page === 'timer' && !$('#dlg').open && !$('#menu') && !$('#side').classList.contains('open');
+addEventListener('keydown', e => {
+  if (!timerActive() || e.target.closest('input,select')) return;
+  if (phase === 'running'){ e.preventDefault(); if (!e.repeat) press(); return }
+  if (e.code === 'Space'){ e.preventDefault(); if (!e.repeat && phase !== 'review') press() }
+});
+addEventListener('keyup', e => {
+  if (page !== 'timer') return;
+  if (e.code === 'Space' || swallow) release();
+});
+const stageEl = $('#stage');
+stageEl.addEventListener('pointerdown', e => {
+  if (!timerActive() || phase === 'review' || !e.isPrimary) return;
+  e.preventDefault(); stageEl.setPointerCapture(e.pointerId); press();
+});
+stageEl.addEventListener('pointerup', e => { if (e.isPrimary) release() });
+stageEl.addEventListener('pointercancel', () => {
+  swallow = false;
+  if (phase === 'holding' || phase === 'ready'){ clearTimeout(holdT); phase = press.from; paintTimer() }
+});
+stageEl.addEventListener('contextmenu', e => e.preventDefault());
+
+/* ---------- competition solving ---------- */
+async function startComp(c, id){
+  try {
+    const snap = await fb.getDoc(ref('comps', id, 'attempts', user.uid));
+    const i = snap.data().times.length;
+    if (i >= 5) return route();
+    const s = await fb.getDoc(ref('comps', id, 'scrambles', String(i)));
+    comp = {id, i, name: c.name, scramble: s.data().s, pen: 0, raw: 0, manual: false, key: `run:${id}:${user.uid}:${i}`};
+    clearInterval(inspT); inspStart = 0; inspPen = 0; shown = 0; phase = 'idle';
+    history.replaceState(null, '', '#timer'); route();
+    const saved = store.get(comp.key, null);      // a refresh does not give a new try
+    if (saved?.raw){ Object.assign(comp, saved); phase = 'review'; shown = saved.pen < 0 ? -1 : saved.raw + (saved.pen ? 2000 : 0); paintTimer() }
+    else if (saved?.t0){ t0 = saved.t0; inspPen = saved.pen || 0; run() }
+  } catch (e){ console.error(e); toast(t('wrong')) }
+}
+function setReviewPen(p){
+  comp.pen = p; shown = p < 0 ? -1 : comp.raw + (p ? 2000 : 0);
+  store.set(comp.key, {raw: comp.raw, pen: p, manual: comp.manual}); paintTimer();
+}
+async function submitCompSolve(btn){
+  btn.classList.add('busy');
+  try {
+    const r = ref('comps', comp.id, 'attempts', user.uid), snap = await fb.getDoc(r), a = snap.data();
+    if (a.times.length === comp.i)
+      await fb.updateDoc(r, {times: [...a.times, shown], manual: a.manual || comp.manual});
+    store.del(comp.key);
+    const {id, i, name} = comp; comp = null; phase = 'idle'; shown = 0; paintTimer();
+    if (i < 4) await startComp({name}, id); else location.hash = 'comp/' + id;
+  } catch (e){ console.error(e); btn.classList.remove('busy'); toast(t('wrong')) }
+}
+
+/* ---------- setup / login cards ---------- */
+function gate(box, needUser){
+  if (!configured){
+    box.innerHTML = `<div class="card in"><h2>Not set up yet</h2>
+      <p class="dim">The timer already works. To turn on login, leaderboards and competitions (about 10 minutes):</p>
+      <ol class="steps">
+        <li>Go to <a href="https://console.firebase.google.com" target="_blank" rel="noopener">console.firebase.google.com</a> and create a project.</li>
+        <li><b>Authentication</b> → Sign-in method → enable <b>Google</b>.</li>
+        <li><b>Authentication</b> → Settings → Authorized domains → add <code>YOUR-USERNAME.github.io</code></li>
+        <li><b>Firestore Database</b> → Create database → production mode.</li>
+        <li><b>Firestore</b> → Rules → delete what is there, paste the rules (button below), Publish.</li>
+        <li><b>Project settings</b> → Your apps → Web <code>&lt;/&gt;</code> → copy the config values into the top of this file.</li>
+        <li>Upload to GitHub Pages, open the site, log in, copy your user ID from Profile.</li>
+        <li>In the Firestore rules, replace <code>PASTE_YOUR_USER_ID</code> with that ID and Publish again. You are now the owner.</li>
+      </ol>
+      <div><button class="btn main" id="copyrules">Copy rules</button></div></div>`;
+    box.querySelector('#copyrules').onclick = () => copy($('#rules').textContent);
+    return true;
+  }
+  if (!fb){ box.innerHTML = `<p class="dim">${fbError || '…'}</p>`; return true }
+  if (needUser && !user){
+    box.innerHTML = `<div class="card in"><h2>${t('needLogin')}</h2><div><button class="btn main">${t('login')}</button></div></div>`;
+    box.querySelector('button').onclick = login; return true;
+  }
+  return false;
+}
+async function copy(text){
+  try { await navigator.clipboard.writeText(text) }
+  catch {
+    const a = document.createElement('textarea'); a.value = text; document.body.append(a); a.select(); document.execCommand('copy'); a.remove();
+  }
+  toast(t('copied'));
+}
+const skeleton = n => Array(n).fill('<div class="sk"></div>').join('');
+
+/* ---------- leaderboard ---------- */
+let bd = {ev: '333', per: 'all', kind: 'single'}, bdReq = 0;
+function renderBoard(){
+  const box = $('#board');
+  if (gate(box, false)) return;
+  box.innerHTML = `<div class="pills" id="bev"></div>
+    <div class="row"><div class="pills" id="bkind"></div><div class="search" id="search"><button type="button" aria-label="${t('search')}">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+    <input placeholder="${t('search')}"></div></div>
+    <div class="pills" id="bper"></div><div id="ranks" style="display:flex;flex-direction:column;gap:8px"></div>`;
+  const s = $('#search');
+  s.querySelector('button').onclick = () => { s.classList.toggle('open'); if (s.classList.contains('open')) s.querySelector('input').focus(); else { s.querySelector('input').value = ''; filterRanks() } };
+  s.querySelector('input').oninput = filterRanks;
+  const paint = () => {
+    pills($('#bev'), Object.entries(EVENTS), bd.ev, v => { bd.ev = v; paint() });
+    pills($('#bkind'), [['single', t('single')], ['ao5', 'Ao5']], bd.kind, v => { bd.kind = v; paint() });
+    pills($('#bper'), [['all', t('all')], ['month', t('month')]], bd.per, v => { bd.per = v; paint() });
+    loadRanks();
+  };
+  paint();
+}
+function filterRanks(){
+  const q = $('#search input').value.trim().toLowerCase();
+  document.querySelectorAll('#ranks .rank').forEach(r => r.hidden = q && !r.dataset.name.includes(q));
+}
+async function loadRanks(){
+  const req = ++bdReq, box = $('#ranks'), {ev: e, kind} = bd;
+  box.innerHTML = skeleton(5);
+  const d = new Date(), per = bd.per === 'all' ? 'all' : d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+  try {
+    const snap = await fb.getDocs(fb.query(col('boards', e, per), fb.orderBy(kind), fb.limit(100)));
+    if (req !== bdReq) return;
+    box.innerHTML = snap.docs.length ? '' : `<p class="dim">${t('empty')}</p>`;
+    snap.docs.forEach((doc, i) => {
+      const x = doc.data(), row = document.createElement('div');
+      row.className = 'rank in'; row.dataset.name = String(x.name).toLowerCase();
+      row.innerHTML = `<span class="n">${i + 1}</span><span class="grow">${esc(x.name)}</span><span class="t">${fmt(x[kind])}</span>`;
+      if (kind === 'single' && x.yt){
+        const b = document.createElement('button'); b.className = 'btn sm'; b.textContent = '▸'; b.onclick = () => watch(x.yt); row.append(b);
+      }
+      if (isAdmin) row.append(holdBtn('✕', async () => {
+        try { await fb.deleteDoc(ref('boards', e, per, doc.id)); row.remove() } catch { toast(t('netErr')) }
+      }));
+      box.append(row);
+    });
+    filterRanks();
+  } catch (err){ console.error(err); if (req === bdReq) box.innerHTML = `<p class="dim">${t('netErr')}</p>` }
+}
+
+/* ---------- competitions ---------- */
+const heartSvg = id => `<svg viewBox="0 0 24 24"><defs><clipPath id="h-${esc(id)}"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></clipPath></defs>
+  <g clip-path="url(#h-${esc(id)})"><path class="fillr" fill="#ff6b35" d="M0 4q3-2 6 0t6 0 6 0 6 0v22H0z"/></g>
+  <path fill="none" stroke="currentColor" stroke-width="1.7" d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg>`;
+const state = c => Date.now() < c.start ? 'soon' : Date.now() > c.end ? 'ended' : 'open';
+const when = ms => new Date(ms).toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-GB', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'});
+let compReq = 0;
+async function renderComps(id){
+  const box = $('#comps'), req = ++compReq;
+  if (gate(box, false)) return;
+  box.innerHTML = skeleton(4);
+  try {
+    if (id) return await renderComp(box, id, req);
+    const snap = await fb.getDocs(fb.query(col('comps'), fb.orderBy('end', 'desc'), fb.limit(50)));
+    if (req !== compReq) return;
+    const favs = store.get('favs', []);
+    box.innerHTML = `<h2>${t('comps')}</h2>` + (snap.docs.length ? '' : `<p class="dim">${t('empty')}</p>`);
+    const docs = [...snap.docs].sort((a, b) => favs.includes(b.id) - favs.includes(a.id));
+    for (const d of docs){
+      const c = d.data(), row = document.createElement('div'); row.className = 'rank in';
+      row.innerHTML = `<a class="grow" href="#comp/${esc(d.id)}" style="color:inherit;text-decoration:none"><b>${esc(c.name)}</b>${c.private ? ' 🔒' : ''}<br>
+        <small class="dim">${EVENTS[c.event]} · ${t(state(c))} · ${when(c.end)}</small></a>
+        <button class="heart ${favs.includes(d.id) ? 'on' : ''}" aria-label="Favorite">${heartSvg(d.id)}</button>`;
+      row.querySelector('.heart').onclick = e => {
+        const on = e.currentTarget.classList.toggle('on'), f = store.get('favs', []).filter(x => x !== d.id);
+        store.set('favs', on ? [...f, d.id] : f);
+      };
+      box.append(row);
+    }
+  } catch (e){ console.error(e); if (req === compReq) box.innerHTML = `<p class="dim">${t('netErr')}</p>` }
+}
+async function renderComp(box, id, req){
+  const cs = await fb.getDoc(ref('comps', id));
+  if (req !== compReq) return;
+  if (!cs.exists()){ box.innerHTML = `<p class="dim">${t('empty')}</p>`; return }
+  const c = cs.data(), st = state(c);
+  let mine = null;
+  if (user) try { const a = await fb.getDoc(ref('comps', id, 'attempts', user.uid)); if (a.exists()) mine = a.data() } catch {}
+  if (req !== compReq) return;
+  box.innerHTML = `<div><a href="#comps">← ${t('back')}</a></div>
+    <div class="card in"><h2>${esc(c.name)}</h2>
+      <div class="dim">${EVENTS[c.event]} · Ao5 · ${t(st)}<br>${when(c.start)} → ${when(c.end)}</div>
+      <div class="row" id="cact" style="flex-wrap:wrap"></div></div>
+    <div id="results" style="display:flex;flex-direction:column;gap:8px"></div>`;
+  const act = $('#cact');
+  const add = (label, fn, cls = '') => { const b = document.createElement('button'); b.className = 'btn ' + cls; b.textContent = label; b.onclick = fn; act.append(b); return b };
+  const n = mine ? mine.times.length : 0;
+  if (st === 'open' && n < 5){
+    if (!user) add(t('login'), login, 'main');
+    else if (mine) add(`${t('resume')} (${n}/5)`, () => startComp(c, id), 'main');
+    else {
+      let input = null;
+      if (c.private){ input = document.createElement('input'); input.placeholder = t('code'); act.append(input) }
+      add(t('join'), async e => {
+        const b = e.currentTarget; b.classList.add('busy');
+        try {
+          await fb.setDoc(ref('comps', id, 'attempts', user.uid), {name: profile.name, times: [], status: 'pending', manual: false, yt: '', code: input ? input.value.trim() : ''});
+          await startComp(c, id);
+        } catch (err){ console.error(err); toast(t('wrong')) }
+        b.classList.remove('busy');
+      }, 'main prog');
+    }
+  }
+  if (mine && n === 5) add(t('yt'), () => ask(t('yt'), mine.yt ? 'https://youtu.be/' + mine.yt : '', 'https://youtu.be/...', v => {
+    const y = ytId(v); if (y === null){ toast(t('badYt')); return false }
+    fb.updateDoc(ref('comps', id, 'attempts', user.uid), {yt: y}).then(route, () => toast(t('netErr')));
+  }));
+  add(t('copy'), () => copy(location.href));
+  if (isAdmin) act.append(holdBtn(t('del'), async () => {
+    try { await fb.deleteDoc(ref('comps', id)); location.hash = 'comps' } catch { toast(t('netErr')) }
+  }));
+  const res = $('#results');
+  if (!(isAdmin || st === 'ended' || n === 5)){ res.innerHTML = st === 'soon' ? '' : `<p class="dim">${t('hidden')}</p>`; return }
+  res.innerHTML = skeleton(3);
+  const snap = await fb.getDocs(col('comps', id, 'attempts'));
+  if (req !== compReq) return;
+  const rows = snap.docs.map(d => {
+    const a = d.data(), times = [...a.times];
+    if (st === 'ended') while (times.length < 5) times.push(-1);
+    const ok = times.filter(v => v > 0);
+    return {uid: d.id, ...a, times, avg: times.length === 5 ? average(times) : null, best: ok.length ? Math.min(...ok) : Infinity};
+  }).filter(r => isAdmin || r.status !== 'rejected');
+  const key = r => [r.status === 'rejected', r.avg === null, r.avg > 0 ? r.avg : Infinity, r.best];
+  rows.sort((a, b) => { const x = key(a), y = key(b); for (let i = 0; i < 4; i++) if (x[i] !== y[i]) return x[i] < y[i] ? -1 : 1; return 0 });
+  res.innerHTML = rows.length ? '' : `<p class="dim">${t('empty')}</p>`;
+  rows.forEach((r, i) => {
+    const el = document.createElement('div'); el.className = 'card in';
+    el.innerHTML = `<div class="row"><span class="dim">${i + 1}</span><b class="grow">${esc(r.name)}</b><code>${r.avg === null ? r.times.length + '/5' : fmt(r.avg)}</code></div>
+      <div class="dim"><code>${r.times.map(fmt).join('  ')}</code></div>
+      <div class="row" style="flex-wrap:wrap"><span class="badge">${t(r.status)}</span>${r.manual ? `<span class="badge">${t('manualTag')}</span>` : ''}</div>`;
+    const bar = el.lastElementChild;
+    const btn = (label, fn) => { const b = document.createElement('button'); b.className = 'btn sm'; b.textContent = label; b.onclick = fn; bar.append(b) };
+    if (r.yt) btn('▸ YouTube', () => watch(r.yt));
+    if (isAdmin){
+      const set = s => fb.updateDoc(ref('comps', id, 'attempts', r.uid), {status: s}).then(route, () => toast(t('netErr')));
+      if (r.status !== 'approved') btn(t('approve'), () => set('approved'));
+      if (r.status !== 'pending') btn(t('revoke'), () => set('pending'));
+      if (r.status !== 'rejected') bar.append(holdBtn(t('reject'), () => set('rejected')));
+    }
+    res.append(el);
+  });
+}
+
+/* ---------- profile + admin ---------- */
+function renderMe(){
+  const box = $('#me');
+  box.innerHTML = `<div id="acct"></div>
+    <div class="card"><h2>${t('settings')}</h2>
+      <label class="sw"><span>${t('insp')}</span><input type="checkbox" data-p="insp" ${prefs.insp ? 'checked' : ''}><u></u></label>
+      <label class="sw"><span>${t('hide')}</span><input type="checkbox" data-p="hide" ${prefs.hide ? 'checked' : ''}><u></u></label></div>
+    <div id="admin" style="display:flex;flex-direction:column;gap:16px"></div>`;
+  box.querySelectorAll('[data-p]').forEach(i => i.onchange = () => { prefs[i.dataset.p] = i.checked; store.set('prefs', prefs); paintTimer() });
+  const acct = $('#acct');
+  if (gate(acct, true)) return;
+  acct.innerHTML = `<div class="card"><h2>${t('me')}</h2>
+    <label>${t('name')}<input id="pname" maxlength="40" value="${esc(profile.name)}"></label>
+    <label>${t('college')}<input id="pcol" maxlength="80" value="${esc(profile.college)}"></label>
+    <div class="row"><button class="btn main prog" id="psave">${t('save')}</button><button class="btn" id="pout">${t('logout')}</button></div>
+    <small class="dim">User ID: <code>${esc(user.uid)}</code></small>
+    <div><button class="btn sm" id="pid">Copy user ID</button></div></div>`;
+  $('#pid').onclick = () => copy(user.uid);
+  $('#pout').onclick = () => fb.signOut(fb.auth);
+  $('#psave').onclick = async e => {
+    const b = e.currentTarget, next = {name: $('#pname').value.trim() || 'Cuber', college: $('#pcol').value.trim()};
+    b.classList.add('busy');
+    try { await fb.setDoc(ref('users', user.uid), next); profile = next; toast(t('saved')) } catch { toast(t('netErr')) }
+    b.classList.remove('busy');
+  };
+  if (isAdmin) renderAdmin($('#admin'));
+}
+async function renderAdmin(box){
+  box.innerHTML = `<div class="card"><h2>${t('create')}</h2>
+    <label>${t('compName')}<input id="cname" maxlength="80"></label>
+    <label>Event<select id="cev">${Object.entries(EVENTS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>
+    <label>${t('starts')}<input id="cstart" type="datetime-local"></label>
+    <label>${t('ends')}<input id="cend" type="datetime-local"></label>
+    <label>${t('privateCode')}<input id="ccode"></label>
+    <div><button class="btn main prog" id="cgo">${t('create')}</button></div></div>
+    <div class="card"><h2>${t('users')}</h2><div id="users" style="display:flex;flex-direction:column;gap:10px">${skeleton(2)}</div></div>`;
+  $('#cev').value = '333';
+  $('#cgo').onclick = async e => {
+    const b = e.currentTarget, name = $('#cname').value.trim(), start = +new Date($('#cstart').value), end = +new Date($('#cend').value), code = $('#ccode').value.trim(), event = $('#cev').value;
+    if (!name || !start || !end || end <= start) return toast(t('fillAll'));
+    b.classList.add('busy');
+    try {
+      const r = fb.doc(col('comps')), batch = fb.writeBatch(fb.db);
+      batch.set(r, {name, event, start, end, private: !!code});
+      if (code) batch.set(ref('comps', r.id, 'secret', 'code'), {code});
+      for (let i = 0; i < 5; i++) batch.set(ref('comps', r.id, 'scrambles', String(i)), {s: scramble(event)});
+      await batch.commit();
+      location.hash = 'comp/' + r.id;
+    } catch (err){ console.error(err); toast(t('netErr')) }
+    b.classList.remove('busy');
+  };
+  try {
+    const [us, bans, admins] = await Promise.all([fb.getDocs(col('users')), fb.getDocs(col('banned')), isOwner ? fb.getDocs(col('admins')) : {docs: []}]);
+    const banned = new Set(bans.docs.map(d => d.id)), adm = new Set(admins.docs.map(d => d.id));
+    const list = $('#users'); if (!list) return;
+    list.innerHTML = '';
+    for (const d of us.docs){
+      const row = document.createElement('div'); row.className = 'row';
+      row.innerHTML = `<span class="grow">${esc(d.data().name)}</span>`;
+      const act = async p => { try { await p; renderAdmin(box) } catch { toast(t('netErr')) } };
+      if (d.id !== user.uid){
+        if (isOwner){
+          const b = document.createElement('button'); b.className = 'btn sm'; b.textContent = t(adm.has(d.id) ? 'rmAdmin' : 'mkAdmin');
+          b.onclick = () => act(adm.has(d.id) ? fb.deleteDoc(ref('admins', d.id)) : fb.setDoc(ref('admins', d.id), {on: true}));
+          row.append(b);
+        }
+        if (banned.has(d.id)){
+          const b = document.createElement('button'); b.className = 'btn sm'; b.textContent = t('unban');
+          b.onclick = () => act(fb.deleteDoc(ref('banned', d.id))); row.append(b);
+        } else row.append(holdBtn(t('ban'), () => act(fb.setDoc(ref('banned', d.id), {on: true}))));
+      }
+      list.append(row);
+    }
+  } catch (err){ console.error(err) }
+}
+
+/* ---------- router ---------- */
+let page = 'timer';
+function route(){
+  const h = location.hash.slice(1), [a, id] = h.split('/');
+  page = a === 'comp' ? 'comps' : ['timer','board','comps','me'].includes(a) ? a : 'timer';
+  if (page !== 'timer' && phase !== 'idle' && phase !== 'review'){
+    clearInterval(inspT); clearTimeout(holdT);
+    if (phase === 'running') { history.replaceState(null, '', '#timer'); page = 'timer'; }
+    else { phase = 'idle'; inspStart = 0; }
+  }
+  closeMenu(); $('#side').classList.remove('open');
+  for (const p of ['timer','board','comps','me']) $('#p-' + p).hidden = p !== page;
+  pills($('#nav'), ['timer','board','comps','me'].map(k => [k, t(k)]), page, v => { location.hash = v });
+  $('#lang').textContent = lang === 'bn' ? 'EN' : 'বাংলা';
+  document.documentElement.lang = lang;
+  if (page === 'timer'){ if (phase !== 'running'){ paintTimer(); paintStats() } $('#events') && requestAnimationFrame(() => glide($('#events'))) }
+  if (page === 'board') renderBoard();
+  if (page === 'comps') renderComps(a === 'comp' ? id : null);
+  if (page === 'me') renderMe();
+}
+addEventListener('hashchange', route);
+$('#lang').onclick = e => {
+  e.currentTarget.blur();
+  lang = lang === 'bn' ? 'en' : 'bn'; store.set('lang', lang);
+  $('#inapp').textContent = t('inapp'); route();
+};
+if (/FBAN|FBAV|FB_IAB|Messenger|Instagram/i.test(navigator.userAgent)){ $('#inapp').hidden = false; $('#inapp').textContent = t('inapp') }
+route();
+initFirebase().then(() => { if (page !== 'timer') route() });
+</script>
+</body>
+</html>
